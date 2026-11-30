@@ -147,7 +147,7 @@ public class RaycastSuspension : MonoBehaviour
 
         //update y position
         if(isGrounded){
-            wheelMesh.position = new Vector3(transform.position.x, hit.point.y + wheelRadius, transform.position.z);
+            wheelMesh.position = Vector3.Lerp(wheelMesh.position, new Vector3(transform.position.x, hit.point.y + wheelRadius * Vector3.Dot(hit.normal, transform.up), transform.position.z), 0.5f);
         }
 
 
