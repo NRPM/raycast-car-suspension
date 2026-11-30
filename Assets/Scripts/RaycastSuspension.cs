@@ -14,8 +14,6 @@ public class RaycastSuspension : MonoBehaviour
 
     [SerializeField] private float dampingConstant = 10000f;
 
-    private RaycastHit hit;
-
     [SerializeField] private bool isGrounded = true;
 
     [SerializeField] private float forwardDrivingForce = 1000f;
@@ -30,15 +28,19 @@ public class RaycastSuspension : MonoBehaviour
 
     [SerializeField] float steerAngle = 15f;
 
-    private Vector3 lateralFriction = new Vector3(0,0,0);
-
     [SerializeField] private float linearFriction = 200f;
 
+    [SerializeField] private float wheelRadius = 0.5f;
+
+    [SerializeField] private Transform wheelMesh;
+
     private Transform centerOfMass;
+    private RaycastHit hit;
+    private Vector3 lateralFriction = new Vector3(0,0,0);
 
 
-    private
-    CarInput carinput;
+
+    private CarInput carinput;
 
     private float drivefb;
     private float drivelr;
@@ -61,6 +63,8 @@ public class RaycastSuspension : MonoBehaviour
         carRB = transform.parent.parent.GetComponent<Rigidbody>();
         centerOfMass = carRB.transform.Find("COM");
         carRB.centerOfMass = centerOfMass.localPosition;
+        wheelMesh = transform.GetChild(0);
+
 
 
 
@@ -72,6 +76,7 @@ public class RaycastSuspension : MonoBehaviour
         AddLateralFrictionToWheel();
         AddLinearFrictionToWheel();
         Steer();
+        UpdateWheelPose();
     }
 
     private void Update(){
@@ -110,6 +115,12 @@ public class RaycastSuspension : MonoBehaviour
 
     }
 
+    private void Steer(){
+        if(isSteering && isGrounded){
+            transform.localRotation = Quaternion.Euler(transform.localRotation.x, transform.localRotation.y + steerAngle * drivelr,transform.localRotation.z);
+        }
+    }
+
 
     private void AddLateralFrictionToWheel(){
 
@@ -129,9 +140,18 @@ public class RaycastSuspension : MonoBehaviour
 
     }
 
-    private void Steer(){
-        if(isSteering && isGrounded){
-            transform.localRotation = Quaternion.Euler(transform.localRotation.x, transform.localRotation.y + steerAngle * drivelr,transform.localRotation.z);
+    private void UpdateWheelPose(){
+        //update rotation
+        Vector3 wheelvelocity = carRB.GetPointVelocity(transform.position);
+        wheelMesh.Rotate(wheelMesh.up, Vector3.Dot(wheelvelocity, transform.forward)/wheelRadius, 0);
+
+        //update y position
+        if(isGrounded){
+            wheelMesh.position = new Vector3(transform.position.x, hit.point.y + wheelRadius, transform.position.z);
         }
+
+
     }
+
+
 }
