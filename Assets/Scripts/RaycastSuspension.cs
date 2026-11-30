@@ -34,6 +34,10 @@ public class RaycastSuspension : MonoBehaviour
 
     [SerializeField] private Transform wheelMesh;
 
+    [SerializeField, Range(0f, 1f)] private float wheelPoseUpdateLerpSpeed = 0.5f;
+
+    [SerializeField, Range(0f ,1f)] private float steerLerpSpeed = 0.5f;
+
     private Transform centerOfMass;
     private RaycastHit hit;
     private Vector3 lateralFriction = new Vector3(0,0,0);
@@ -117,7 +121,7 @@ public class RaycastSuspension : MonoBehaviour
 
     private void Steer(){
         if(isSteering && isGrounded){
-            transform.localRotation = Quaternion.Euler(transform.localRotation.x, transform.localRotation.y + steerAngle * drivelr,transform.localRotation.z);
+            transform.localRotation = Quaternion.Lerp(transform.localRotation, Quaternion.Euler(transform.localRotation.x, transform.localRotation.y + steerAngle * drivelr,transform.localRotation.z), steerLerpSpeed);
         }
     }
 
@@ -147,7 +151,7 @@ public class RaycastSuspension : MonoBehaviour
 
         //update y position
         if(isGrounded){
-            wheelMesh.position = Vector3.Lerp(wheelMesh.position, new Vector3(transform.position.x, hit.point.y + wheelRadius * Vector3.Dot(hit.normal, transform.up), transform.position.z), 0.5f);
+            wheelMesh.position = Vector3.Lerp(wheelMesh.position, new Vector3(transform.position.x, hit.point.y + wheelRadius * Vector3.Dot(hit.normal, transform.up), transform.position.z), wheelPoseUpdateLerpSpeed);
         }
 
 
